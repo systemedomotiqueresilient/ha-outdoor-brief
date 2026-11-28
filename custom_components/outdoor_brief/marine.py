@@ -21,7 +21,7 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import ATTR_UNIT_OF_MEASUREMENT, UnitOfPressure
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
-from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
+from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 from homeassistant.util.unit_conversion import PressureConverter
 
 from .const import CONF_MARINE_LOCATION, DOMAIN
@@ -61,9 +61,16 @@ class MarineData:
     swell_direction: float | None = None
     sea_temperature: float | None = None
     pressure: float | None = None  # hPa, niveau de la mer
+    error: str | None = None  # clé d'erreur : Open-Meteo injoignable ou sans données
+
+    @property
+    def ok(self) -> bool:
+        return self.error is None
 
     def as_dict(self) -> dict[str, Any]:
-        return {**asdict(self), "source": SOURCE}
+        values = asdict(self)
+        values.pop("error")
+        return {**values, "source": SOURCE}
 
 
 class MarineError(Exception):
@@ -134,14 +141,13 @@ class MarineCoordinator(DataUpdateCoordinator[MarineData]):
         self.longitude = float(location.get("longitude", hass.config.longitude))
 
     async def _async_update_data(self) -> MarineData:
+        # Un service en ligne facultatif qui ne répond pas n'est pas un bogue : pas d'erreur
+        # journalisée (consigne Bug Beacon), seulement des entités de mer indisponibles.
         try:
             return await async_fetch_marine(self.hass, self.latitude, self.longitude)
         except MarineError as err:
-            raise UpdateFailed(
-                translation_domain=DOMAIN,
-                translation_key=err.key,
-                translation_placeholders={"error": err.detail},
-            ) from err
+            _LOGGER.info("Open-Meteo indisponible (%s) : %s", err.key, err.detail or "—")
+            return MarineData(error=err.key)
 
 
 def pressure_from_state(hass: HomeAssistant, entity_id: str | None) -> float | None:

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from datetime import date, datetime
 import json
+import logging
 from zoneinfo import ZoneInfo
 
 from pytest_homeassistant_custom_component.common import MockConfigEntry
@@ -191,7 +192,7 @@ async def test_marine_enabled(hass: HomeAssistant, marees, freezer, aioclient_mo
 
 
 async def test_marine_failure_keeps_tides(
-    hass: HomeAssistant, marees, freezer, aioclient_mock
+    hass: HomeAssistant, marees, freezer, aioclient_mock, caplog
 ) -> None:
     aioclient_mock.get(MARINE_URL, status=500, json={"error": True, "reason": "boom"})
     entry = await _setup(hass, marees, freezer, marine_enabled=True, marine_location=SEA)
@@ -201,6 +202,9 @@ async def test_marine_failure_keeps_tides(
     assert hass.states.get(_entity(hass, entry, "tidal_range")).state == "3.03"
     summary = hass.states.get(_entity(hass, entry, "daily_summary")).attributes
     assert summary["marine"] is None and summary["surge"] is None
+    # Consigne Bug Beacon : un service en ligne facultatif en panne n'est pas un bogue
+    ours = [r for r in caplog.records if r.name.startswith("custom_components.outdoor_brief")]
+    assert ours and all(r.levelno < logging.WARNING for r in ours)
 
 
 async def test_marine_options_step(hass: HomeAssistant, marees, freezer, aioclient_mock) -> None:

@@ -6,6 +6,8 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import subprocess
+import sys
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
@@ -252,6 +254,12 @@ async def test_own_phone_seen_as_sibling(hass: HomeAssistant, marees, freezer) -
     await hass.async_block_till_done()
     assert "outdoor_brief" in admin_phone.SIBLING_PLATFORMS
     assert admin_phone.find_admin_targets(hass) == [MOBILE]
+    # 1.3.0 : reconnue aussi par la voie ouverte (codeowner, marqueur, cible existante)
+    hass.services.async_register("notify", MOBILE.removeprefix("notify."), lambda call: None)
+    sensor = er.async_get(hass).async_get_entity_id(
+        "sensor", DOMAIN, f"{entry.entry_id}_admin_notify_target"
+    )
+    assert admin_phone.is_open_sibling(hass, er.async_get(hass).async_get(sensor))
 
 
 async def test_admin_phone_sensor(hass: HomeAssistant, entry) -> None:
@@ -262,6 +270,9 @@ async def test_admin_phone_sensor(hass: HomeAssistant, entry) -> None:
     assert registry.async_get(entity_id).entity_category is EntityCategory.DIAGNOSTIC
     state = hass.states.get(entity_id)
     assert state.state == "unknown" and state.attributes[ATTR_NOTIFY_SERVICE] is None
+    # admin_phone 1.3.0 : marqueur de la reconnaissance ouverte, l'entier 1
+    assert state.attributes["admin_phone_convention"] == 1
+    assert state.attributes["admin_phone_convention"] is not True
 
 
 # --- Erreurs de source ------------------------------------------------------------
@@ -311,12 +322,30 @@ async def test_unload(hass: HomeAssistant, entry) -> None:
 # --- Module commun et versions ------------------------------------------------------
 
 
+def test_manifest_matches_common_model() -> None:
+    """Vérificateur commun de ha-sdr (manifest/check_manifest.py, copié dans tools/)."""
+    root = Path(__file__).parents[1]
+    result = subprocess.run(
+        [
+            sys.executable,
+            str(root / "tools" / "check_manifest.py"),
+            str(root / "custom_components" / DOMAIN / "manifest.json"),
+            str(root / "VERSION"),
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "Manifest conforme." in result.stdout
+
+
 def test_module_copy_and_versions() -> None:
     root = Path(__file__).parents[1]
     module = root / "custom_components" / DOMAIN / "admin_phone.py"
-    assert admin_phone.MODULE_VERSION == "1.2.0"
+    assert admin_phone.MODULE_VERSION == "1.3.0"
     assert hashlib.sha256(module.read_bytes()).hexdigest() == (
-        "1d720150ff1c709547018236afcb1c555e630c504be0c34b20fe0b79ed80545b"
+        "38f74609b319ceb0c56395ff13454d8bbdc72246b1dc02bcf6ad4babf768ddf8"
     )
     manifest = json.loads((root / "custom_components" / DOMAIN / "manifest.json").read_text())
     assert manifest["version"] == VERSION == (root / "VERSION").read_text().strip()

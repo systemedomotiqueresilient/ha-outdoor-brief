@@ -29,8 +29,8 @@ from homeassistant.util import dt as dt_util
 
 from .admin_phone import (
     ADMIN_TARGET_SUFFIX,
-    ATTR_NOTIFY_SERVICE,
     CONF_ADMIN_NOTIFY_TARGET,
+    admin_sensor_attributes,
     normalize_target,
 )
 from .alerts import report_info
@@ -240,7 +240,7 @@ class AdminPhoneSensor(SensorEntity):
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
-        return {ATTR_NOTIFY_SERVICE: self._target}
+        return admin_sensor_attributes(self._target)  # admin_phone 1.3.0 : avec le marqueur
 
 
 class FishingSensor(CoordinatorEntity[OutdoorBriefCoordinator], SensorEntity):
@@ -401,6 +401,11 @@ class MarineSensor(CoordinatorEntity[MarineCoordinator], SensorEntity):
         self.entity_description = description
         self._attr_unique_id = f"{entry.entry_id}_{description.key}"
         self._attr_device_info = device_info(entry)
+
+    @property
+    def available(self) -> bool:
+        data: MarineData | None = self.coordinator.data
+        return super().available and data is not None and data.ok
 
     @property
     def native_value(self) -> float | None:

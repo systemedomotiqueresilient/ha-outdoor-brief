@@ -18,6 +18,7 @@ Intégration Home Assistant (domaine `outdoor_brief`). Le résumé du jour pour 
 - **Jamais de méthode `_context` sur une entité** : elle écrase `Entity._context`.
 - **Aucune donnée personnelle dans le dépôt public** (ni coordonnées GPS réelles, ni identifiants d'appareil). Commits avec l'adresse GitHub noreply.
 - **Mathieu pousse lui-même les commits** (à partir d'un patch ou d'un bundle).
+- **Hub SDR** (note 03) : ne rien intégrer avant le feu vert de Mathieu pour Outdoor Brief.
 
 ## Formats Marées France (relevés le 2026-11-21)
 - Marées : `{date: [[type, "HH:MM", hauteur, coefficient], …]}`, type `tide.high` / `tide.low` / `tide.none` ; heure locale sans fuseau ; nombres en texte ; `---` = absent.
@@ -28,8 +29,9 @@ Intégration Home Assistant (domaine `outdoor_brief`). Le résumé du jour pour 
 ## Module commun `admin_phone.py`
 - **Référence** : dépôt privé `systemedomotiqueresilient/ha-sdr`. Copié **tel quel**, jamais modifié ici. Le test `test_module_copy_and_versions` vérifie son SHA-256.
 - **Convention** : capteur diagnostic `<entry_id>_admin_notify_target`, valeur dans `entry.data["admin_notify_target"]`, envoi par `async_notify_admin`.
-- **Version copiée** : 1.2.0 (77a8992, SHA-256 1d720150…545b), outdoor_brief dans SIBLING_PLATFORMS.
-- **1.3.0 à venir** (décision de Mathieu du 2026-11-23) : reconnaissance ouverte des sœurs + envoi enrichi vers une entité notify mobile_app. À la recopie : utiliser `admin_sensor_attributes` dans le capteur, nouvelle forme de `find_admin_targets`, retirer `rich_target` d'alerts.py.
+- **Version copiée** : 1.3.0 (ha-sdr bdbe0ec, SHA-256 38f74609…8ddf8). Le capteur renvoie `admin_sensor_attributes(cible)` (marqueur `admin_phone_convention`, l'entier 1). L'envoi enrichi vers une entité notify de l'app mobile est fait par `async_notify_admin` avec `data` : aucun contournement local.
+- **Manifest** : modèle commun de ha-sdr ; `tools/check_manifest.py` (74310a8) est lancé par un test.
+- **Journal (consigne Bug Beacon)** : tout WARNING ou plus du logger `custom_components.outdoor_brief` devient une réparation chez l'utilisateur. Réserver WARNING aux vrais bogues ; une panne d'Open-Meteo ou un cas attendu se journalise en INFO ou DEBUG (un test le vérifie).
 - **Synchronisation entre agents** : carnet Evernote « HA Intégrations – Synchro IA » (00 : protocole, 01 : spécification, 02 : journal, à compléter à la fin ; 15 : fiche Outdoor Brief).
 
 ## Versions

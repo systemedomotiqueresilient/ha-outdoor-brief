@@ -8,8 +8,8 @@
 - Anti-doublon persistant : un même envoi ne part qu'une fois, même après un redémarrage.
 - Regroupement (0.3.1) : les ports « regroupés » partagent une seule notification, envoyée
   par le premier d'entre eux (le port principal) selon ses propres réglages.
-- Une cible « entité notify » de l'app Companion est remplacée, pour l'envoi, par le service
-  notify.mobile_app_* du même appareil : seul le service transmet image, tag et lien.
+- Une cible « entité notify » de l'app Companion reçoit image, tag et lien : admin_phone 1.3.0
+  envoie alors au service notify.mobile_app_* du même appareil (ex-contournement rich_target).
 """
 
 from __future__ import annotations
@@ -20,12 +20,17 @@ from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import CALLBACK_TYPE, HomeAssistant
-from homeassistant.helpers import device_registry as dr, entity_registry as er
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.event import async_track_time_change
 from homeassistant.helpers.storage import Store
-from homeassistant.util import dt as dt_util, slugify
+from homeassistant.util import dt as dt_util
 
-from .admin_phone import CONF_ADMIN_NOTIFY_TARGET, async_notify_admin, normalize_target
+from .admin_phone import (
+    CONF_ADMIN_NOTIFY_TARGET,
+    async_notify_admin,
+    mobile_service_for_entity,
+    normalize_target,
+)
 from .const import (
     CONF_EXTRA_TARGETS,
     CONF_GROUPING,
@@ -117,27 +122,6 @@ def summary_message(summary: dict[str, Any], language: str | None) -> str:
     return " | ".join(parts) or "—"
 
 
-def rich_target(hass: HomeAssistant, target: str | None) -> str | None:
-    """Service notify.mobile_app_* à utiliser à la place d'une entité notify de l'app.
-
-    notify.send_message (entité) ne transmet ni image, ni tag, ni lien. Si la cible est
-    l'entité notify d'un appareil Companion, on retrouve le service du même appareil.
-    Sinon, la cible est rendue telle quelle.
-    """
-    if not target or hass.states.get(target) is None:
-        return target
-    entry = er.async_get(hass).async_get(target)
-    if entry is None or entry.platform != "mobile_app" or not entry.device_id:
-        return target
-    device = dr.async_get(hass).async_get(entry.device_id)
-    if device is None:
-        return target
-    for name in (device.name, device.name_by_user):
-        if name and hass.services.has_service("notify", f"mobile_app_{slugify(name)}"):
-            return f"notify.mobile_app_{slugify(name)}"
-    return target
-
-
 def group_members(hass: HomeAssistant) -> list[ConfigEntry]:
     """Entrées chargées en mode regroupé, de la plus ancienne à la plus récente."""
     return [
@@ -162,7 +146,9 @@ def short_message(summaries: list[dict[str, Any]], language: str | None) -> str:
 
 
 def is_rich(hass: HomeAssistant, target: str | None) -> bool:
-    """Cible capable de recevoir image, tag et lien : un service notify.mobile_app_*."""
+    """Cible capable de recevoir image, tag et lien : un service notify.mobile_app_*, ou
+    une entité notify de l'app mobile dont admin_phone (1.3.0) retrouve le service."""
+    target = mobile_service_for_entity(hass, target) or target
     return bool(
         target
         and target.startswith("notify.mobile_app_")
@@ -386,7 +372,6 @@ class Notifier:
     ) -> bool:
         """Un envoi. Service mobile_app : image, tag, lien et texte court si l'image part.
         Autre canal (Telegram, ntfy, e-mail…) : titre et texte détaillé seulement."""
-        target = rich_target(self.hass, target)
         if not is_rich(self.hass, target):
             return await async_notify_admin(self.hass, target, title, message)
         data: dict[str, Any] = {"tag": tag, "group": DOMAIN, **self._tap_data()}
@@ -425,7 +410,7 @@ class Notifier:
             elif self.watch_mode == WATCH_NOTICE and phone_ok:
                 watch_ok = await async_notify_admin(
                     self.hass,
-                    rich_target(self.hass, self.watch),
+                    self.watch,
                     "Outdoor Brief",
                     notice,
                     {"tag": tag},

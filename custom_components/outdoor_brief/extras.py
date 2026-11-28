@@ -60,7 +60,7 @@ def pressure(
     if entity_id:
         return pressure_from_state(hass, entity_id), entity_id
     marine = coordinator.marine
-    if marine is not None and marine.last_update_success and marine.data is not None:
+    if marine is not None and marine.data is not None and marine.data.ok:
         return marine.data.pressure, SOURCE
     return None, None
 
@@ -76,7 +76,7 @@ def summary_extras(
     marine = coordinator.marine
     marine_data = (
         marine.data.as_dict()
-        if marine is not None and marine.last_update_success and marine.data is not None
+        if marine is not None and marine.data is not None and marine.data.ok
         else None
     )
     value, source = pressure(hass, entry, coordinator)

@@ -2,6 +2,18 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions selon [SemVer](https://semver.org/lang/fr/).
 
+## [0.4.1] - 2026-11-28
+
+Mise en conformité avec les consignes communes des intégrations SDR (carnet de synchronisation).
+
+### Modifié
+- **Module commun admin_phone 1.3.0** (ha-sdr bdbe0ec, SHA-256 `38f74609…8ddf8`, vérifié par un test). Le capteur « Téléphone admin » porte le marqueur `admin_phone_convention: 1` (reconnaissance ouverte des intégrations sœurs).
+- **Contournement `rich_target` retiré** : c'est le module commun qui envoie image, tag et lien au service `notify.mobile_app_*` quand la cible est une entité notify de l'app mobile. Comportement inchangé pour l'utilisateur.
+- **Open-Meteo en panne : plus d'erreur dans le journal** (consigne Bug Beacon). Un service en ligne facultatif qui ne répond pas n'est pas un bogue : message de niveau INFO, entités de mer et surcote indisponibles, marées intactes.
+
+### Ajouté
+- Vérificateur de manifest commun (`tools/check_manifest.py`, ha-sdr 74310a8) lancé par un test : « Manifest conforme. »
+
 ## [0.4.0] - 2026-11-27
 
 ### Ajouté
