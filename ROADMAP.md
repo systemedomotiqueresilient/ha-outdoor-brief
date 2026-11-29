@@ -18,9 +18,15 @@ Validée par Mathieu le 2026-11-21 (cahier des charges « Outdoor Brief — Cahi
 
 ## Prévu
 1. **0.5** : calcul lunaire local (Python pur), profil potager (gel, pluie, lune), déclinaison et longitude écliptique exposées.
+   - **Éphéméride** (demande de Mathieu du 2026-11-29), commune aux deux profils : lever et coucher du soleil, aube et crépuscule, durée du jour et écart avec la veille ; phase et illumination de la Lune, lever et coucher de la Lune. Tout est calculé sur place : le soleil par astral (fourni par HA, déjà utilisé pour la pêche à pied de jour), la Lune par notre calcul en Python pur (astral 2.2, celui de HA, ne donne que la phase). Les intégrations natives Soleil et Lune ne sont donc pas nécessaires.
 2. **0.6** : courbe de marée dans la carte, lignes météo et lune dans le tableau, contrat développeurs publié.
 3. **1.0** : contrat gelé, publication HACS et Marketplace.
 
 ## Pistes
 - **Port secondaire** (décalage horaire et facteur de hauteur) : seulement sur demande, Marées France couvrant déjà les petits ports.
+- **Compléments facultatifs** (repérés dans la liste d'Hestia-FB le 2026-11-29, à lire par l'appareil et le registre, une ligne dans le rapport seulement s'ils sont installés) :
+  - littoral : **Météo-France** (native), vigilance « vagues-submersion », qui rendrait le jour remarquable ; **Blitzortung**, éclairs à proximité (distance, direction), donnés comme un fait ;
+  - potager : **Vigieau**, restrictions d'eau de la commune ; **Météo-France** pour la pluie et le gel, avant tout service en ligne ;
+  - plus tard peut-être : **pollens** (Atmo France, Kleenex / Scottex), une ligne « pollens du jour ».
+  Ils prendront place dans la section « Compléments » proposée pour le Hub SDR.
 - **Hub SDR** (note 03 du carnet) : brancher le panneau `/outdoor-brief` sur le panneau latéral unifié, seulement après le feu vert de Mathieu.
