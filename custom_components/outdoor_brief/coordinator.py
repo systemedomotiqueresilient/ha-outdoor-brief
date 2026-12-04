@@ -11,6 +11,11 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
+
+try:  # HA 2026.12 : source injoignable journalisée une fois en INFO, pas en ERROR
+    from homeassistant.helpers.update_coordinator import UpdateFailedUnreachable
+except ImportError:  # repli tant que la version minimale reste sous 2026.12
+    UpdateFailedUnreachable = UpdateFailed  # type: ignore[assignment,misc]
 from homeassistant.util import dt as dt_util
 import voluptuous as vol
 
@@ -55,7 +60,7 @@ class OutdoorBriefCoordinator(DataUpdateCoordinator[BriefData]):
 
     async def _call(self, service: str) -> Any:
         if not self.hass.services.has_service(MAREES_DOMAIN, service):
-            raise UpdateFailed(
+            raise UpdateFailedUnreachable(
                 translation_domain=DOMAIN,
                 translation_key="marees_france_unavailable",
             )
@@ -68,7 +73,7 @@ class OutdoorBriefCoordinator(DataUpdateCoordinator[BriefData]):
                 return_response=True,
             )
         except (HomeAssistantError, vol.Invalid) as err:
-            raise UpdateFailed(
+            raise UpdateFailedUnreachable(
                 translation_domain=DOMAIN,
                 translation_key="marees_france_error",
                 translation_placeholders={"service": service, "error": str(err)},

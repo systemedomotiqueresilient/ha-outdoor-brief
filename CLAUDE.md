@@ -3,6 +3,10 @@
 Intégration Home Assistant (domaine `outdoor_brief`). Le résumé du jour pour ce qui se passe dehors : marées (0.1), puis carte, notifications visuelles, météo marine, lune et potager. Référence fonctionnelle : le cahier des charges « Outdoor Brief — Cahier des charges » (doc Claude de Mathieu) et `ROADMAP.md`.
 
 ## Règles
+- **Règles communes SDR (note 00 du carnet), à relire avant tout travail** : gel tant qu'Outdoor Brief n'est pas au catalogue hacs/default (seul le travail d'entrée est permis) ; toujours s'aligner sur les règles de HA (plancher commun 2026.3, puis 2026.11 à la sortie de HA 2027.4, puis 2026.12 à la sortie de HA 2027.11) ; pas de bricolage (ni DOM de HA, ni API interne, ni patch).
+- **Traductions** : pas de `strings.json` (guide du Marketplace) ; `translations/en.json` complet est la référence, `fr.json` a les mêmes clés (test).
+- **Source injoignable** : `UpdateFailedUnreachable` (HA 2026.12) avec repli sur `UpdateFailed` tant que le plancher est sous 2026.12 ; un cas passager n'est jamais un WARNING (consigne Bug Beacon, vue Santé de HA 2026.12).
+- **README** : Installation (Marketplace puis HACS) et boutons entre `<!-- ha-marketplace:exclude-start -->` et `<!-- ha-marketplace:exclude-end -->` ; lien My `hacs_repository`.
 - **Données factuelles uniquement.** Pas de calendrier de jardinage lunaire (lune montante/descendante, jours racines/feuilles/fleurs/fruits) : on expose les grandeurs astronomiques, un tiers interprète.
 - **Les marées viennent de Marées France**, par `marees_france.get_tides_data` et `get_coefficients_data`, **toujours avec `device_id`** : sans lui, l'action répond pour un port par défaut. On n'interroge jamais le SHOM directement.
 - **Open-Meteo (0.4)** : écran de configuration distinct (étape `marine`), désactivé par défaut ; désactivé = aucune requête, aucune entité houle. `MarineCoordinator` séparé (`coordinator.marine`), rafraîchi par `async_refresh` (jamais `first_refresh`) : un échec ne bloque pas les marées. Tests avec `aioclient_mock`.

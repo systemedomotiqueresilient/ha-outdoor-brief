@@ -2,6 +2,16 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions selon [SemVer](https://semver.org/lang/fr/).
 
+## [0.4.2] - 2026-12-04
+
+Conformité pour l'entrée au catalogue du Marketplace (seul travail permis par le gel des intégrations SDR hors catalogue). Aucune nouvelle fonction.
+
+### Modifié
+- **Version minimale de Home Assistant : 2026.3** (`hacs.json`), plancher commun des intégrations SDR.
+- **Plus de `strings.json`** : le guide du Marketplace le déconseille pour une intégration personnalisée. `translations/en.json` est la référence anglaise, `fr.json` la suit (un test le vérifie).
+- **Marées France injoignable** : levée de `UpdateFailedUnreachable` (HA 2026.12, journalisée une fois en INFO au lieu d'ERROR), avec repli sur `UpdateFailed` pour les versions plus anciennes.
+- **README** : section Installation en deux parties, Marketplace (HA 2026.11 et plus) puis HACS (2026.3 à 2026.10), bouton « Ouvrir dans le Marketplace / HACS », le tout masqué dans le Marketplace par `ha-marketplace:exclude`.
+
 ## [0.4.1] - 2026-11-28
 
 Mise en conformité avec les consignes communes des intégrations SDR (carnet de synchronisation).

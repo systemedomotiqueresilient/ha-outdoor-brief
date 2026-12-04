@@ -4,7 +4,7 @@
 
 The **daily brief for what happens outdoors**, in Home Assistant. Version 0.2 covers the coast: today's tides, tidal range, the current tide twelfth and the next spring tide, gathered in a single summary sensor shown by a Lovelace card and sent each morning to your phone, with the summary image, and optionally to a smartwatch.
 
-> **Status: 0.4.0, early development.** The garden profile (0.5) is in the [roadmap](ROADMAP.md).
+> **Status: 0.4.2, early development.** The garden profile (0.5) is in the [roadmap](ROADMAP.md).
 
 ## Where the data comes from
 
@@ -12,11 +12,27 @@ Outdoor Brief **does not fetch tides from the Internet**. It reads them from the
 
 One exception, **optional and disabled by default**: sea conditions (waves, swell, water temperature) come from [Open-Meteo](https://open-meteo.com) (free, no account, CC BY 4.0 data), enabled on a separate configuration screen. Disabled, Outdoor Brief makes no Internet request at all.
 
+<!-- ha-marketplace:exclude-start -->
 ## Installation
 
-1. Install **Marées France** and add at least one port.
-2. With HACS (custom repository): add `https://github.com/systemedomotiqueresilient/ha-outdoor-brief`, category *Integration*, install, restart.
-3. Add the **Outdoor Brief** integration: choose the profile, then the Marées France port, then the settings. Add one entry per port.
+Requires Home Assistant **2026.3** or later, and the **Marées France** integration with at least one port.
+
+[![Open in the Marketplace / HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=systemedomotiqueresilient&repository=ha-outdoor-brief&category=integration)
+
+### Marketplace (Home Assistant 2026.11 and later)
+
+1. Settings → Marketplace → search for **Outdoor Brief**. While it is not yet in the catalog: **Add from link** (top right) → `https://github.com/systemedomotiqueresilient/ha-outdoor-brief` → Add.
+2. Open the repository → **Install**. The integration setup opens right away.
+
+### HACS (Home Assistant 2026.3 to 2026.10)
+
+1. HACS → ⋮ → Custom repositories → `https://github.com/systemedomotiqueresilient/ha-outdoor-brief`, category *Integration*.
+2. Install **Outdoor Brief**, then restart Home Assistant.
+<!-- ha-marketplace:exclude-end -->
+
+## Setup
+
+Add the **Outdoor Brief** integration: choose the profile, then the Marées France port, then the settings, notifications and (optionally) sea conditions. Add one entry per port.
 
 ## Entities (0.1)
 

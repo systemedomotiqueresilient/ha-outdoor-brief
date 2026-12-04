@@ -395,9 +395,11 @@ def test_card_never_injects_data_as_html() -> None:
 
 
 def test_translations_match() -> None:
+    """Pas de strings.json (guide du Marketplace) : en.json est la référence, fr.json la suit."""
     folder = Path(__file__).parents[1] / "custom_components" / DOMAIN
-    strings = json.loads((folder / "strings.json").read_text(encoding="utf-8"))
-    for lang in ("en", "fr"):
+    assert not (folder / "strings.json").exists()
+    strings = json.loads((folder / "translations" / "en.json").read_text(encoding="utf-8"))
+    for lang in ("fr",):
         other = json.loads((folder / "translations" / f"{lang}.json").read_text(encoding="utf-8"))
 
         def keys(node, prefix=""):
