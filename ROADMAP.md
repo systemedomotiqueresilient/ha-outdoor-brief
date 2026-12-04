@@ -22,6 +22,7 @@ Validée par Mathieu le 2026-11-21 (cahier des charges « Outdoor Brief — Cahi
 > **Gel (règle commune SDR du 2026-11-30)** : aucune nouvelle fonction tant qu'Outdoor Brief n'est pas au catalogue hacs/default. Les demandes d'entrée se font une à la fois (Package Keeper, puis Sentinel Report, sont devant).
 
 1. **0.5** : calcul lunaire local (Python pur), profil potager (gel, pluie, lune), déclinaison et longitude écliptique exposées.
+   - Catégorie `garden_plants` ajoutée au manifest avec ce profil (décision de Mathieu du 2026-12-04).
    - **Éphéméride** (demande de Mathieu du 2026-11-29), commune aux deux profils : lever et coucher du soleil, aube et crépuscule, durée du jour et écart avec la veille ; phase et illumination de la Lune, lever et coucher de la Lune. Tout est calculé sur place : le soleil par astral (fourni par HA, déjà utilisé pour la pêche à pied de jour), la Lune par notre calcul en Python pur (astral 2.2, celui de HA, ne donne que la phase). Les intégrations natives Soleil et Lune ne sont donc pas nécessaires.
 2. **0.6** : courbe de marée dans la carte, lignes météo et lune dans le tableau, contrat développeurs publié.
 3. **1.0** : contrat gelé, publication HACS et Marketplace.
