@@ -32,6 +32,7 @@ Validée par Mathieu le 2026-11-21 (cahier des charges « Outdoor Brief — Cahi
 - **Compléments facultatifs** (repérés dans la liste d'Hestia-FB le 2026-11-29, à lire par l'appareil et le registre, une ligne dans le rapport seulement s'ils sont installés) :
   - littoral : **Météo-France** (native), vigilance « vagues-submersion », qui rendrait le jour remarquable ; **Blitzortung**, éclairs à proximité (distance, direction), donnés comme un fait ;
   - potager : **Vigieau**, restrictions d'eau de la commune ; **Météo-France** pour la pluie et le gel, avant tout service en ligne ;
+  - les deux profils : **Saison** (intégration native de HA, domaine season, calculée sur place, type astronomique ou météorologique au choix de l'utilisateur), proposée par Mathieu le 2026-12-05 : saison du jour dans l'éphéméride et dans le résumé, réutilisable par les automatisations saisonnières (chauffage, climatisation) et par le potager. Outdoor Brief donne la saison comme un fait ; il ne dit pas quoi planter (règle « données factuelles »).
   - plus tard peut-être : **pollens** (Atmo France, Kleenex / Scottex), une ligne « pollens du jour ».
   Ils prendront place dans la section « Compléments » proposée pour le Hub SDR.
 - **Hub SDR** (note 03 du carnet) : brancher le panneau `/outdoor-brief` sur le panneau latéral unifié, seulement après le feu vert de Mathieu.
