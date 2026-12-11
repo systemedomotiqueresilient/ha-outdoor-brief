@@ -36,5 +36,6 @@ Validée par Mathieu le 2026-11-21 (cahier des charges « Outdoor Brief — Cahi
   - plus tard peut-être : **pollens** (Atmo France, Kleenex / Scottex), une ligne « pollens du jour ».
   Ils prendront place dans la section « Compléments » proposée pour le Hub SDR.
 - **Blueprints importables** (après l'entrée au catalogue) : par exemple « grande marée dans 2 jours » ou « créneau de pêche à pied de jour », publiés sur GitHub et proposés par un bouton d'import (règle SDR du 2026-12-11 : jamais copiés par l'intégration).
+- **Nouvelles actions de Marées France 1.5.3** (relevées le 2026-12-11) : `get_water_levels` (hauteurs d'eau observées : surcote réelle, observé moins prédit, plus juste que l'estimation par la pression), `get_water_temp` (température de l'eau sans Open-Meteo), `get_harbor_min_depth`. À étudier dans le code de Marées France à cette version.
 - **Qualité des données** : heure et fraîcheur de chaque bloc du résumé (ajout au contrat, schema_version inchangé).
 - **Hub SDR** (note 03 du carnet) : brancher le panneau `/outdoor-brief` sur le panneau latéral unifié, seulement après le feu vert de Mathieu.
