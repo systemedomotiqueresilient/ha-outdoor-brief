@@ -35,4 +35,6 @@ Validée par Mathieu le 2026-11-21 (cahier des charges « Outdoor Brief — Cahi
   - les deux profils : **Saison** (intégration native de HA, domaine season, calculée sur place, type astronomique ou météorologique au choix de l'utilisateur), proposée par Mathieu le 2026-12-05 : saison du jour dans l'éphéméride et dans le résumé, réutilisable par les automatisations saisonnières (chauffage, climatisation) et par le potager. Outdoor Brief donne la saison comme un fait ; il ne dit pas quoi planter (règle « données factuelles »).
   - plus tard peut-être : **pollens** (Atmo France, Kleenex / Scottex), une ligne « pollens du jour ».
   Ils prendront place dans la section « Compléments » proposée pour le Hub SDR.
+- **Blueprints importables** (après l'entrée au catalogue) : par exemple « grande marée dans 2 jours » ou « créneau de pêche à pied de jour », publiés sur GitHub et proposés par un bouton d'import (règle SDR du 2026-12-11 : jamais copiés par l'intégration).
+- **Qualité des données** : heure et fraîcheur de chaque bloc du résumé (ajout au contrat, schema_version inchangé).
 - **Hub SDR** (note 03 du carnet) : brancher le panneau `/outdoor-brief` sur le panneau latéral unifié, seulement après le feu vert de Mathieu.

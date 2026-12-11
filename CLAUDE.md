@@ -4,6 +4,7 @@ Intégration Home Assistant (domaine `outdoor_brief`). Le résumé du jour pour 
 
 ## Règles
 - **Règles communes SDR (note 00 du carnet), à relire avant tout travail** : gel tant qu'Outdoor Brief n'est pas au catalogue hacs/default (seul le travail d'entrée est permis) ; toujours s'aligner sur les règles de HA (plancher commun 2026.3, puis 2026.11 à la sortie de HA 2027.4, puis 2026.12 à la sortie de HA 2027.11) ; pas de bricolage (ni DOM de HA, ni API interne, ni patch).
+- **Blueprints (décision de Mathieu du 2026-12-11)** : distribués par lien d'import natif de HA (my.home-assistant.io blueprint_import), jamais copiés ni écrits par l'intégration ; aucune fonction ne dépend d'un blueprint. Plus largement, Outdoor Brief n'écrit aucun YAML de l'utilisateur.
 - **Traductions** : pas de `strings.json` (guide du Marketplace) ; `translations/en.json` complet est la référence, `fr.json` a les mêmes clés (test).
 - **Source injoignable** : `UpdateFailedUnreachable` (HA 2026.12) avec repli sur `UpdateFailed` tant que le plancher est sous 2026.12 ; un cas passager n'est jamais un WARNING (consigne Bug Beacon, vue Santé de HA 2026.12).
 - **README** : Installation (Marketplace puis HACS) et boutons entre `<!-- ha-marketplace:exclude-start -->` et `<!-- ha-marketplace:exclude-end -->` ; lien My `hacs_repository`.
