@@ -108,6 +108,12 @@ Outdoor Brief is meant to be built upon, for example by a lunar gardening calend
 
 A lunar gardening calendar integration can be built on top of this one: open an issue so we can list it here.
 
+## Removal
+
+1. Settings → Devices & services → Outdoor Brief: delete each entry (one per port). Its entities, its image and the summary notifications go with it; nothing is left in your configuration files, since Outdoor Brief never writes any.
+2. To uninstall the files: Settings → Marketplace (or HACS before 2026.11) → Outdoor Brief → Uninstall, then restart Home Assistant if asked.
+3. The Outdoor Brief card, if you added it to a dashboard, has to be removed from that dashboard by hand.
+
 ## License
 
 MIT. Tide data: SHOM, via Marées France. The Roboto font in `fonts/` is under the SIL Open Font License 1.1 (`fonts/OFL.txt`).

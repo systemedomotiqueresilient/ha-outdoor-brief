@@ -2,6 +2,19 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions selon [SemVer](https://semver.org/lang/fr/).
 
+## [0.4.3] - 2026-12-18
+
+Correction demandée par la revue du catalogue sur une autre intégration SDR (hacs/default #15482), appliquée avant qu'elle soit relevée ici (PR #16297). Aucune nouvelle fonction.
+
+### Corrigé
+- **Tableau de bord `/outdoor-brief` : plus aucun rechargement automatique de la page.** Après une mise à jour, le panneau rechargeait une fois toute l'interface de Home Assistant sans action de l'utilisateur. Il affiche désormais seulement le bandeau « Une nouvelle version d'Outdoor Brief est installée. Rechargez la page pour l'utiliser. », avec un bouton « Recharger la page » : c'est l'utilisateur qui décide. Le bandeau a le rôle `status`.
+
+### Modifié
+- CHANGELOG au format commun SDR (Keep a Changelog 1.1.0, SemVer).
+
+### Ajouté
+- README anglais et français : section « Removal » / « Suppression », demandée par la notice Marketplace (entrées, désinstallation, carte à retirer à la main).
+
 ## [0.4.2] - 2026-12-04
 
 Conformité pour l'entrée au catalogue du Marketplace (seul travail permis par le gel des intégrations SDR hors catalogue). Aucune nouvelle fonction.

@@ -2,7 +2,7 @@
 // JavaScript sans dépendance. Aucune valeur venant d'une entité n'est insérée en HTML :
 // le gabarit est fixe et les données passent par textContent.
 
-const CARD_VERSION = "0.4.2";
+const CARD_VERSION = "0.4.3";
 
 const TEXT = {
   fr: {
@@ -36,8 +36,8 @@ const TEXT = {
     reportDesc: "Le rapport de la notification, en temps réel : tous les ports regroupés.",
     noReport: "Aucun résumé Outdoor Brief n'est disponible pour l'instant.",
     updated: (t) => `Mis à jour à ${t}`,
-    outdated: "Outdoor Brief a été mis à jour : rechargez la page.",
-    reload: "Recharger",
+    outdated: "Une nouvelle version d'Outdoor Brief est installée. Rechargez la page pour l'utiliser.",
+    reload: "Recharger la page",
     colon: " :",
     fishing: "Pêche à pied",
     fishingWindow: (s, e, t, c) => `${s}–${e} (BM ${t}, coef ${c})`,
@@ -82,8 +82,8 @@ const TEXT = {
     reportDesc: "The notification report, live: every grouped port.",
     noReport: "No Outdoor Brief summary is available yet.",
     updated: (t) => `Updated at ${t}`,
-    outdated: "Outdoor Brief was updated: reload the page.",
-    reload: "Reload",
+    outdated: "A new version of Outdoor Brief is installed. Reload the page to use it.",
+    reload: "Reload the page",
     colon: ":",
     fishing: "Shore fishing",
     fishingWindow: (s, e, t, c) => `${s}–${e} (LW ${t}, coef ${c})`,
@@ -570,19 +570,11 @@ class OutdoorBriefPanel extends HTMLElement {
   }
 
   // Après une mise à jour, le navigateur garde l'ancien module tant que la page n'est pas
-  // rechargée : on recharge une fois tout seul, sinon un bandeau le propose.
+  // rechargée : un bandeau le signale, et c'est l'utilisateur qui recharge (jamais tout seul,
+  // leçon de la revue du catalogue).
   _checkVersion(serverVersion) {
     this._outdated = Boolean(serverVersion && serverVersion !== CARD_VERSION);
-    if (!this._outdated) return;
-    const key = `outdoor-brief-reloaded-${serverVersion}`;
-    let tried = true;
-    try {
-      tried = sessionStorage.getItem(key) === "1";
-      if (!tried) sessionStorage.setItem(key, "1");
-    } catch (_err) {
-      tried = true;
-    }
-    if (!tried) window.location.reload();
+    this._render();
   }
 
   _render() {
@@ -604,7 +596,7 @@ class OutdoorBriefPanel extends HTMLElement {
       });
       this._menu = document.createElement("ha-menu-button");
       this._menu.narrow = this._narrow;
-      this._banner = el("div", { class: "banner" });
+      this._banner = el("div", { class: "banner", role: "status" });
       this._card = el("ha-card");
       this._updated = el("div", { class: "r-updated" });
       this._root.append(

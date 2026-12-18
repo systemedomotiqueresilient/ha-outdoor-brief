@@ -108,6 +108,12 @@ Outdoor Brief est fait pour qu'on construise dessus, par exemple un calendrier d
 
 Une intégration de calendrier de jardinage lunaire peut se construire au-dessus de celle-ci : ouvrez une issue pour qu'on la référence ici.
 
+## Suppression
+
+1. Paramètres → Appareils et services → Outdoor Brief : supprimer chaque entrée (une par port). Ses entités, son image et les notifications du résumé partent avec elle ; rien ne reste dans vos fichiers de configuration, Outdoor Brief n'en écrit jamais.
+2. Pour désinstaller les fichiers : Paramètres → Marketplace (ou HACS avant 2026.11) → Outdoor Brief → Désinstaller, puis redémarrer Home Assistant si c'est demandé.
+3. La carte Outdoor Brief, si vous l'avez ajoutée à un tableau de bord, se retire de ce tableau de bord à la main.
+
 ## Licence
 
 MIT. Données de marée : SHOM, via Marées France. La police Roboto de `fonts/` est sous licence SIL Open Font License 1.1 (`fonts/OFL.txt`).

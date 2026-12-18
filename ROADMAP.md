@@ -3,6 +3,7 @@
 Validée par Mathieu le 2026-11-21 (cahier des charges « Outdoor Brief — Cahier des charges »).
 
 ## Fait
+- **0.4.3** : plus de rechargement automatique du tableau de bord (bandeau avec bouton), correction préventive pendant la revue du catalogue.
 - **0.4.2** : conformité Marketplace (HA 2026.3 minimum, plus de strings.json, README en deux publics, Marées France injoignable journalisée en INFO).
 - **0.4.1** : module commun admin_phone 1.3.0 (marqueur de convention, `rich_target` retiré), vérificateur de manifest commun, aucune erreur journalisée quand Open-Meteo est en panne.
 - **0.4.0** : créneau de pêche à pied, surcote estimée (capteur local ou Open-Meteo), Open-Meteo Marine sur un écran distinct, désactivé par défaut.

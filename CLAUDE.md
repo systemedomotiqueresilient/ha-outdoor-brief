@@ -3,6 +3,9 @@
 Intégration Home Assistant (domaine `outdoor_brief`). Le résumé du jour pour ce qui se passe dehors : marées (0.1), puis carte, notifications visuelles, météo marine, lune et potager. Référence fonctionnelle : le cahier des charges « Outdoor Brief — Cahier des charges » (doc Claude de Mathieu) et `ROADMAP.md`.
 
 ## Règles
+- **Leçons de la revue du catalogue (note 00, 2026-12-18)** : jamais de chemin ajouté à `allowlist_external_dirs` ; jamais de données internes d'une autre intégration (son `hass.data`, ses signaux) : seulement ses actions, événements et entités publics (Marées France : ses actions) ; **jamais de `window.location.reload()` sans clic** (un test le vérifie : un seul appel, dans le bouton du bandeau) ; imports depuis `homeassistant.components.<x>` limités à son `__all__` dans la dernière version de HA (vérifié sur 2026.12.2 le 2026-12-18).
+- **Identité Git (note 00)** : auteur et committer `systemedomotiqueresilient <317274367+systemedomotiqueresilient@users.noreply.github.com>` ; jamais l'adresse noreply sans l'id ni une adresse personnelle ; `Co-Authored-By: Claude` accepté. Bundles avec HEAD, contrôlés par `git bundle verify` et `git bundle list-heads`.
+- **Documents** : CHANGELOG au format Keep a Changelog 1.1.0 (phrase d'en-tête commune, rubriques Ajouté, Modifié, Obsolète, Supprimé, Corrigé, Sécurité). README et ROADMAP : attendre le modèle SDR du référent.
 - **Règles communes SDR (note 00 du carnet), à relire avant tout travail** : gel tant qu'Outdoor Brief n'est pas au catalogue hacs/default (seul le travail d'entrée est permis) ; toujours s'aligner sur les règles de HA (plancher commun 2026.3, puis 2026.11 à la sortie de HA 2027.4, puis 2026.12 à la sortie de HA 2027.11) ; pas de bricolage (ni DOM de HA, ni API interne, ni patch).
 - **Blueprints (décision de Mathieu du 2026-12-11)** : distribués par lien d'import natif de HA (my.home-assistant.io blueprint_import), jamais copiés ni écrits par l'intégration ; aucune fonction ne dépend d'un blueprint. Plus largement, Outdoor Brief n'écrit aucun YAML de l'utilisateur.
 - **Traductions** : pas de `strings.json` (guide du Marketplace) ; `translations/en.json` complet est la référence, `fr.json` a les mêmes clés (test).
@@ -49,3 +52,13 @@ ruff check custom_components/
 node --check custom_components/outdoor_brief/frontend/outdoor-brief-card.js
 cd ../ha-core && python3 -m script.hassfest --action validate --integration-path ../ha-outdoor-brief/custom_components/outdoor_brief
 ```
+
+## Liste de fin de version obligatoire (note 00, règle de Mathieu du 2026-12-14)
+Une version n'est terminée que lorsque tout ceci est fait dans le même tour de travail que le code (à cocher dans l'entrée de la note 02) :
+1. CHANGELOG et versions cohérents partout (manifest, const, VERSION, CARD_VERSION).
+2. Fiche Notion « Fiche intégration — Outdoor Brief » (dossier Intégration_SDR) : version couverte, statut, HA minimum, mode d'installation, date de mise à jour, journal des versions (en liste, pas de tableau).
+3. Fichier MD de la fiche remis à Mathieu pour le site (modèle de la note 25, site : note 26).
+4. Ligne d'Outdoor Brief dans la page Notion « Suivi des intégrations SDR au Marketplace ».
+5. Entrée dans la note 02 : version, commit, points 2 à 4 faits ou impossibles.
+6. Bundle avec HEAD et identité Git conforme.
+Un changement de statut sans nouvelle version (PR ouverte, étiquetée, fusionnée, refusée, nouvelle exigence de HA) déclenche les points 2 à 5.

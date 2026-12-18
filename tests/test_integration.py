@@ -387,6 +387,10 @@ def test_card_never_injects_data_as_html() -> None:
     text = js.read_text(encoding="utf-8")
     # innerHTML ne reçoit que le gabarit fixe ; les données passent par textContent
     assert re.findall(r"innerHTML\s*=\s*([A-Z_]+)", text) == ["TEMPLATE"]
+    # Leçon de la revue du catalogue : jamais de rechargement sans clic de l'utilisateur
+    assert text.count("window.location.reload()") == 1
+    assert 'button.addEventListener("click", () => window.location.reload());' in text
+    assert "sessionStorage" not in text
     for element in ("outdoor-brief-report-card", "outdoor-brief-panel"):
         assert f'customElements.define("{element}"' in text
     assert 'customElements.define("outdoor-brief-card"' in text
