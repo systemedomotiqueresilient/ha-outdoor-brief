@@ -56,9 +56,20 @@ cd ../ha-core && python3 -m script.hassfest --action validate --integration-path
 ## Liste de fin de version obligatoire (note 00, règle de Mathieu du 2026-12-14)
 Une version n'est terminée que lorsque tout ceci est fait dans le même tour de travail que le code (à cocher dans l'entrée de la note 02) :
 1. CHANGELOG et versions cohérents partout (manifest, const, VERSION, CARD_VERSION).
-2. Fiche Notion « Fiche intégration — Outdoor Brief » (dossier Intégration_SDR) : version couverte, statut, HA minimum, mode d'installation, date de mise à jour, journal des versions (en liste, pas de tableau).
-3. Fichier MD de la fiche remis à Mathieu pour le site (modèle de la note 25, site : note 26).
-4. Ligne d'Outdoor Brief dans la page Notion « Suivi des intégrations SDR au Marketplace ».
-5. Entrée dans la note 02 : version, commit, points 2 à 4 faits ou impossibles.
-6. Bundle avec HEAD et identité Git conforme.
-Un changement de statut sans nouvelle version (PR ouverte, étiquetée, fusionnée, refusée, nouvelle exigence de HA) déclenche les points 2 à 5.
+2. Fiche du site : src/content/integrations/outdoor-brief.md dans le dépôt systemedomotiqueresilient/sdr-site (version, miseAJour, texte changé, ligne du journal des versions ; listes, pas de tableau). Ne toucher à aucune autre fiche. Plus de fiche Notion ni de fichier MD remis à Mathieu (décision du 2026-12-19).
+3. Ligne Outdoor Brief de SUIVI.md dans systemedomotiqueresilient/sdr-suivi-integrations, seulement cette ligne, commit « Outdoor Brief : <changement> », git pull --rebase avant.
+4. Entrée dans la note 02 : version, commit, points 2 et 3 faits ou impossibles (accès en écriture refusé : le dire et demander à Mathieu).
+5. Bundle avec HEAD et identité Git conforme.
+Un changement de statut sans nouvelle version (PR ouverte, étiquetée, fusionnée, refusée, nouvelle exigence de HA) déclenche les points 2 à 4.
+
+## PR au catalogue en revue (note 00, leçons 7 et suivantes)
+- Après une demande de changements, la PR passe en brouillon : faire cliquer « Ready for review » par Mathieu.
+- Après chaque demande de changements et chaque fusion d'une autre PR SDR, faire vérifier par Mathieu sur la page de la PR : pas en brouillon, pas de conflit dans « Merge info », contrôles au vert. GitHub ne notifie pas les conflits.
+- « This branch is out-of-date with the base branch » est sans conséquence : ne pas cliquer « Update branch », ne pas fusionner master dans la branche (hacs-bot le déconseille) sauf demande d'un mainteneur.
+- Conflit : rebase dans le clone du fork de hacs/default (jamais dans ce dépôt), git diff upstream/master...HEAD = 1 fichier, 1 ligne, push --force-with-lease, sans commentaire.
+- Un commit de documentation seule (sans code, manifest ni release) peut partir sur main pendant la revue.
+
+## À la prochaine version autorisée (après l'entrée au catalogue)
+- Modèles ha-sdr templates 1.0.0 : README.md / README.fr.md (ligne Statut, lien vers la page du site, Contributing avant la licence), ROADMAP sans rubrique « Fait » (En cours, Prévu, Idées, Écarté, Jalons), workflows validate.yml et release.yml.
+- Garde de tests « aucun accès disque sur la boucle » d'Entity Brief, si un accès disque apparaît.
+- Outdoor Brief n'embarque pas hub_sdr : rien à recopier tant qu'il n'est pas une brique du Hub.

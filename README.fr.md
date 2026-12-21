@@ -114,6 +114,10 @@ Une intégration de calendrier de jardinage lunaire peut se construire au-dessus
 2. Pour désinstaller les fichiers : Paramètres → Marketplace (ou HACS avant 2026.11) → Outdoor Brief → Désinstaller, puis redémarrer Home Assistant si c'est demandé.
 3. La carte Outdoor Brief, si vous l'avez ajoutée à un tableau de bord, se retire de ce tableau de bord à la main.
 
+## Contribuer
+
+Les issues sont bienvenues. Les pull requests seulement après l'accord explicite du mainteneur dans une issue : voir [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## Licence
 
 MIT. Données de marée : SHOM, via Marées France. La police Roboto de `fonts/` est sous licence SIL Open Font License 1.1 (`fonts/OFL.txt`).

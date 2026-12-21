@@ -114,6 +114,10 @@ A lunar gardening calendar integration can be built on top of this one: open an 
 2. To uninstall the files: Settings → Marketplace (or HACS before 2026.11) → Outdoor Brief → Uninstall, then restart Home Assistant if asked.
 3. The Outdoor Brief card, if you added it to a dashboard, has to be removed from that dashboard by hand.
 
+## Contributing
+
+Issues are welcome. Pull requests only after the maintainer's explicit approval in an issue: see [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## License
 
 MIT. Tide data: SHOM, via Marées France. The Roboto font in `fonts/` is under the SIL Open Font License 1.1 (`fonts/OFL.txt`).
