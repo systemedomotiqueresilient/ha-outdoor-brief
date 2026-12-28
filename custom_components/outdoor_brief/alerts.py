@@ -186,6 +186,14 @@ def is_remarkable(summary: dict[str, Any], today: date) -> bool:
     return False
 
 
+STORE_VERSION = 1
+
+
+def notifier_store(hass: HomeAssistant, entry_id: str) -> Store[dict[str, str]]:
+    """Mémoire des envois d'une entrée (.storage/outdoor_brief.<entry_id>)."""
+    return Store(hass, STORE_VERSION, f"{DOMAIN}.{entry_id}")
+
+
 class Notifier:
     """Planifie et envoie les notifications d'une entrée (un port)."""
 
@@ -195,7 +203,7 @@ class Notifier:
         self.hass = hass
         self.entry = entry
         self.coordinator = coordinator
-        self._store: Store[dict[str, str]] = Store(hass, 1, f"{DOMAIN}.{entry.entry_id}")
+        self._store: Store[dict[str, str]] = notifier_store(hass, entry.entry_id)
         self._sent: dict[str, str] = {}
         self._unsub: CALLBACK_TYPE | None = None
 

@@ -22,7 +22,6 @@ from homeassistant.const import (
     UnitOfTime,
 )
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from homeassistant.util import dt as dt_util
@@ -37,15 +36,17 @@ from .alerts import report_info
 from .const import (
     CONF_SPRING_THRESHOLD,
     DEFAULT_SPRING_THRESHOLD,
-    DOMAIN,
     UPCOMING_SPRING_TIDES,
-    VERSION,
 )
 from .coordinator import BriefData, OutdoorBriefCoordinator
+from .entity import device_info
 from .extras import daylight_only, fishing_threshold, has_pressure_source, pressure, windows
 from .marine import MarineCoordinator, MarineData, surge
 from .summary import build_summary
 from .tides import HIGH, TWELFTHS, spring_tides, surrounding, tidal_range, twelfth
+
+# Entités alimentées par un coordinateur : aucune mise à jour en parallèle à limiter.
+PARALLEL_UPDATES = 0
 
 
 @dataclass(frozen=True, slots=True)
@@ -140,17 +141,6 @@ SENSORS: tuple[BriefSensorDescription, ...] = (
         attrs_fn=_next_spring_attrs,
     ),
 )
-
-
-def device_info(entry: ConfigEntry) -> DeviceInfo:
-    return DeviceInfo(
-        identifiers={(DOMAIN, entry.entry_id)},
-        name=f"Outdoor Brief {entry.title}",
-        manufacturer="SDR",
-        model="Outdoor Brief",
-        entry_type=DeviceEntryType.SERVICE,
-        sw_version=VERSION,
-    )
 
 
 async def async_setup_entry(

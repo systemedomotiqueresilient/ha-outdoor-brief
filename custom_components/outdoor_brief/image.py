@@ -11,8 +11,11 @@ from homeassistant.util import dt as dt_util
 
 from .const import CONF_IMAGE_THEME, DEFAULT_IMAGE_THEME
 from .coordinator import OutdoorBriefCoordinator
+from .entity import device_info
 from .render import render_summaries
-from .sensor import device_info
+
+# Entité alimentée par le coordinateur : aucune mise à jour en parallèle à limiter.
+PARALLEL_UPDATES = 0
 
 
 async def async_setup_entry(

@@ -5,10 +5,12 @@ Intégration Home Assistant (domaine `outdoor_brief`). Le résumé du jour pour 
 ## Règles
 - **Leçons de la revue du catalogue (note 00, 2026-12-18)** : jamais de chemin ajouté à `allowlist_external_dirs` ; jamais de données internes d'une autre intégration (son `hass.data`, ses signaux) : seulement ses actions, événements et entités publics (Marées France : ses actions) ; **jamais de `window.location.reload()` sans clic** (un test le vérifie : un seul appel, dans le bouton du bandeau) ; imports depuis `homeassistant.components.<x>` limités à son `__all__` dans la dernière version de HA (vérifié sur 2026.12.2 le 2026-12-18).
 - **Identité Git (note 00)** : auteur et committer `systemedomotiqueresilient <317274367+systemedomotiqueresilient@users.noreply.github.com>` ; jamais l'adresse noreply sans l'id ni une adresse personnelle ; `Co-Authored-By: Claude` accepté. Bundles avec HEAD, contrôlés par `git bundle verify` et `git bundle list-heads`.
-- **Documents** : CHANGELOG au format Keep a Changelog 1.1.0 (phrase d'en-tête commune, rubriques Ajouté, Modifié, Obsolète, Supprimé, Corrigé, Sécurité). README et ROADMAP : attendre le modèle SDR du référent.
-- **Règles communes SDR (note 00 du carnet), à relire avant tout travail** : gel tant qu'Outdoor Brief n'est pas au catalogue hacs/default (seul le travail d'entrée est permis) ; toujours s'aligner sur les règles de HA (plancher commun 2026.3, puis 2026.11 à la sortie de HA 2027.4, puis 2026.12 à la sortie de HA 2027.11) ; pas de bricolage (ni DOM de HA, ni API interne, ni patch).
+- **Documents** : CHANGELOG au format Keep a Changelog 1.1.0 (phrase d'en-tête commune, rubriques Ajouté, Modifié, Obsolète, Supprimé, Corrigé, Sécurité). README.md (anglais) et README.fr.md au modèle ha-sdr templates 1.0.0 : mêmes titres dans le même ordre, changés dans le même commit, pas de numéro de version dans les titres, listes plutôt que tableaux, ligne Statut. ROADMAP au modèle (Prévu, Idées, Écarté, Jalons ; pas de « Fait »). CONTRIBUTING.md commun copié tel quel (templates 1.1.0).
+- **Règles communes SDR (note 00 du carnet), à relire avant tout travail** : Outdoor Brief est au catalogue depuis le 2026-12-28 (hacs/default #16297) : plus de gel ; toujours s'aligner sur les règles de HA (plancher commun 2026.3, puis 2026.11 à la sortie de HA 2027.4, puis 2026.12 à la sortie de HA 2027.11) ; pas de bricolage (ni DOM de HA, ni API interne, ni patch).
 - **Blueprints (décision de Mathieu du 2026-12-11)** : distribués par lien d'import natif de HA (my.home-assistant.io blueprint_import), jamais copiés ni écrits par l'intégration ; aucune fonction ne dépend d'un blueprint. Plus largement, Outdoor Brief n'écrit aucun YAML de l'utilisateur.
 - **Traductions** : pas de `strings.json` (guide du Marketplace) ; `translations/en.json` complet est la référence, `fr.json` a les mêmes clés (test).
+- **Barème de qualité (norme SDR)** : niveau argent, `quality_scale.yaml` vérifié par `tools/iqs_check.py` (copié tel quel de ha-sdr, 1.1.0, empreinte testée) ; couverture ≥ 95 % (`.coveragerc`, admin_phone exclu) ; `PARALLEL_UPDATES` dans chaque plateforme ; panne d'une source journalisée une fois, retour une fois.
+- **Store par entrée** : toujours supprimé dans `async_remove_entry` (remarque de frenck, 2026-12-28) ; un test le vérifie.
 - **Source injoignable** : `UpdateFailedUnreachable` (HA 2026.12) avec repli sur `UpdateFailed` tant que le plancher est sous 2026.12 ; un cas passager n'est jamais un WARNING (consigne Bug Beacon, vue Santé de HA 2026.12).
 - **README** : Installation (Marketplace puis HACS) et boutons entre `<!-- ha-marketplace:exclude-start -->` et `<!-- ha-marketplace:exclude-end -->` ; lien My `hacs_repository`.
 - **Données factuelles uniquement.** Pas de calendrier de jardinage lunaire (lune montante/descendante, jours racines/feuilles/fleurs/fruits) : on expose les grandeurs astronomiques, un tiers interprète.
@@ -47,8 +49,9 @@ La version doit être identique dans `manifest.json`, `const.py` (`VERSION`), `V
 
 ## Vérifications
 ```bash
-python3 -m pytest -q --cov=custom_components/outdoor_brief   # couverture ≥ 50 %
-ruff check custom_components/
+python3 -m pytest -q --cov          # couverture ≥ 95 % (.coveragerc)
+ruff check custom_components/ tests/
+python3 tools/iqs_check.py custom_components/outdoor_brief
 node --check custom_components/outdoor_brief/frontend/outdoor-brief-card.js
 cd ../ha-core && python3 -m script.hassfest --action validate --integration-path ../ha-outdoor-brief/custom_components/outdoor_brief
 ```
@@ -69,7 +72,7 @@ Un changement de statut sans nouvelle version (PR ouverte, étiquetée, fusionn�
 - Conflit : rebase dans le clone du fork de hacs/default (jamais dans ce dépôt), git diff upstream/master...HEAD = 1 fichier, 1 ligne, push --force-with-lease, sans commentaire.
 - Un commit de documentation seule (sans code, manifest ni release) peut partir sur main pendant la revue.
 
-## À la prochaine version autorisée (après l'entrée au catalogue)
-- Modèles ha-sdr templates 1.0.0 : README.md / README.fr.md (ligne Statut, lien vers la page du site, Contributing avant la licence), ROADMAP sans rubrique « Fait » (En cours, Prévu, Idées, Écarté, Jalons), workflows validate.yml et release.yml.
+## Plus tard
 - Garde de tests « aucun accès disque sur la boucle » d'Entity Brief, si un accès disque apparaît.
 - Outdoor Brief n'embarque pas hub_sdr : rien à recopier tant qu'il n'est pas une brique du Hub.
+- Barème de qualité niveau or : voir la ROADMAP (Idées).

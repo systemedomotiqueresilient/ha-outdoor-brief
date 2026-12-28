@@ -139,15 +139,23 @@ class MarineCoordinator(DataUpdateCoordinator[MarineData]):
         location = entry.options.get(CONF_MARINE_LOCATION) or {}
         self.latitude = float(location.get("latitude", hass.config.latitude))
         self.longitude = float(location.get("longitude", hass.config.longitude))
+        self._unavailable_logged = False
 
     async def _async_update_data(self) -> MarineData:
         # Un service en ligne facultatif qui ne répond pas n'est pas un bogue : pas d'erreur
         # journalisée (consigne Bug Beacon), seulement des entités de mer indisponibles.
+        # Une ligne à la panne, une au rétablissement, pas à chaque nouvel essai.
         try:
-            return await async_fetch_marine(self.hass, self.latitude, self.longitude)
+            data = await async_fetch_marine(self.hass, self.latitude, self.longitude)
         except MarineError as err:
-            _LOGGER.info("Open-Meteo indisponible (%s) : %s", err.key, err.detail or "—")
+            if not self._unavailable_logged:
+                _LOGGER.info("Open-Meteo indisponible (%s) : %s", err.key, err.detail or "—")
+                self._unavailable_logged = True
             return MarineData(error=err.key)
+        if self._unavailable_logged:
+            _LOGGER.info("Open-Meteo de nouveau disponible")
+            self._unavailable_logged = False
+        return data
 
 
 def pressure_from_state(hass: HomeAssistant, entity_id: str | None) -> float | None:

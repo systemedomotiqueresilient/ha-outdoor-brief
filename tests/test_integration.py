@@ -10,11 +10,6 @@ import subprocess
 import sys
 from unittest.mock import AsyncMock, MagicMock, patch
 
-import pytest
-
-import custom_components.outdoor_brief as ob
-from pytest_homeassistant_custom_component.common import MockConfigEntry, async_fire_time_changed
-
 from homeassistant import config_entries
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import EntityCategory
@@ -23,7 +18,10 @@ from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.update_coordinator import UpdateFailed
+import pytest
+from pytest_homeassistant_custom_component.common import MockConfigEntry, async_fire_time_changed
 
+import custom_components.outdoor_brief as ob
 from custom_components.outdoor_brief import admin_phone
 from custom_components.outdoor_brief.admin_phone import (
     ATTR_NOTIFY_SERVICE,
@@ -317,6 +315,17 @@ async def test_empty_or_failing_source(hass: HomeAssistant, marees: FakeMarees, 
 async def test_unload(hass: HomeAssistant, entry) -> None:
     assert await hass.config_entries.async_unload(entry.entry_id)
     assert entry.state is ConfigEntryState.NOT_LOADED
+
+
+async def test_remove_entry_deletes_store(hass: HomeAssistant, entry, hass_storage) -> None:
+    """Remarque de la revue du catalogue : rien ne reste dans .storage après suppression."""
+    key = f"{DOMAIN}.{entry.entry_id}"
+    notifier = entry.runtime_data.notifier
+    await notifier._store.async_save({"daily": "2026-11-21"})
+    assert key in hass_storage
+    assert await hass.config_entries.async_remove(entry.entry_id)
+    await hass.async_block_till_done()
+    assert key not in hass_storage
 
 
 # --- Module commun et versions ------------------------------------------------------

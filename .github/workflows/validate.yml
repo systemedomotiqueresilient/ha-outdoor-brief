@@ -1,3 +1,4 @@
+# Modèle SDR (ha-sdr templates 1.0.0), domaine outdoor_brief.
 name: Validate
 
 on:
@@ -21,7 +22,6 @@ jobs:
 
   hacs:
     name: HACS / Marketplace
-    # Interroge l'API GitHub : inutile (et en échec) sur un miroir Gitea
     if: github.server_url == 'https://github.com'
     runs-on: ubuntu-latest
     steps:
@@ -40,4 +40,51 @@ jobs:
           cache: pip
           cache-dependency-path: requirements_test.txt
       - run: pip install -r requirements_test.txt
-      - run: pytest -q
+      - run: pytest -q --cov --cov-report=term
+      - name: Barème de qualité (norme SDR)
+        run: python tools/iqs_check.py custom_components/outdoor_brief
+
+  build-zip:
+    name: Build zip
+    # Règle SDR du 2026-12-14 : un zip à chaque push sur main, pour tester sans release.
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build outdoor_brief.zip (integration files at the zip root)
+        run: |
+          cd custom_components/outdoor_brief
+          zip -r "$GITHUB_WORKSPACE/outdoor_brief.zip" . -x '*__pycache__*'
+          unzip -l "$GITHUB_WORKSPACE/outdoor_brief.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: "outdoor_brief"
+          path: "outdoor_brief.zip"
+
+  repository:
+    name: Description et topics du dépôt
+    # Lecture seule : un workflow ne peut pas modifier les topics (règle SDR du 2026-12-14).
+    if: github.server_url == 'https://github.com'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check description and topics
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          info=$(gh api "repos/$GITHUB_REPOSITORY")
+          description=$(jq -r '.description // ""' <<<"$info")
+          topics=$(jq -r '.topics | join(" ")' <<<"$info")
+          echo "Description : $description"
+          echo "Topics : $topics"
+          status=0
+          if [ -z "$description" ]; then
+            echo "::error::Le dépôt n'a pas de description (Settings → About)."
+            status=1
+          fi
+          for topic in home-assistant hacs; do
+            if ! grep -qw -- "$topic" <<<"$topics"; then
+              echo "::error::Topic manquant : $topic"
+              status=1
+            fi
+          done
+          exit $status

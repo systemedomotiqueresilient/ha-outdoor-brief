@@ -5,14 +5,13 @@ from __future__ import annotations
 from datetime import datetime
 from io import BytesIO
 
-from PIL import Image
-import pytest
-from pytest_homeassistant_custom_component.common import MockConfigEntry, async_fire_time_changed
-
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import entity_registry as er
 from homeassistant.util import dt as dt_util
+from PIL import Image
+import pytest
+from pytest_homeassistant_custom_component.common import MockConfigEntry, async_fire_time_changed
 
 from custom_components.outdoor_brief.admin_phone import CONF_ADMIN_NOTIFY_TARGET
 from custom_components.outdoor_brief.alerts import is_remarkable, summary_message
@@ -25,8 +24,6 @@ from custom_components.outdoor_brief.const import (
     EVENT_SPRING_TIDE,
 )
 from custom_components.outdoor_brief.render import render_png
-
-from .conftest import FakeMarees
 
 PHONE = "notify.mobile_app_iphone"
 WATCH = "notify.mobile_app_galaxy_watch"
@@ -344,8 +341,9 @@ async def test_short_text_only_when_image_attached(hass, marees, freezer, sent) 
 
 
 def test_status_line_fits_width() -> None:
-    from custom_components.outdoor_brief.render import WIDTH, MARGIN, _fit
     from PIL import ImageDraw
+
+    from custom_components.outdoor_brief.render import MARGIN, WIDTH, _fit
 
     draw = ImageDraw.Draw(Image.new("RGB", (10, 10)))
     long = "Marée descendante · 4e douzième · marnage 4,19 m · BM 10:06 · encore plus long"

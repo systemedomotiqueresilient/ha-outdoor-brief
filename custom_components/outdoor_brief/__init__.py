@@ -30,7 +30,7 @@ from homeassistant.helpers.typing import ConfigType
 from homeassistant.util import dt as dt_util
 import voluptuous as vol
 
-from .alerts import Notifier
+from .alerts import Notifier, notifier_store
 from .const import (
     CARD_FILE,
     CONF_MARINE_ENABLED,
@@ -157,6 +157,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: OutdoorBriefConfigEntry)
 
 async def async_unload_entry(hass: HomeAssistant, entry: OutdoorBriefConfigEntry) -> bool:
     return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+
+
+async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """Entrée supprimée : on efface aussi sa mémoire des envois, rien ne reste dans .storage."""
+    await notifier_store(hass, entry.entry_id).async_remove()
 
 
 async def _async_options_updated(hass: HomeAssistant, entry: ConfigEntry) -> None:

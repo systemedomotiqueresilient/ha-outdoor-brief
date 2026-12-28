@@ -1,3 +1,5 @@
+# Modèle SDR (ha-sdr templates 1.0.0), domaine outdoor_brief.
+# hacs.json : "zip_release": true, "filename": "outdoor_brief.zip".
 name: Release
 
 on:
@@ -10,33 +12,27 @@ permissions:
 jobs:
   asset:
     name: Attach outdoor_brief.zip
-    # Les releases Marketplace/HACS n'existent que sur GitHub
     if: github.server_url == 'https://github.com'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
-      - name: Check tag format
+      - name: Check that the tag matches manifest.json
         run: |
+          VERSION="${GITHUB_REF_NAME#v}"
           if ! [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(b[0-9]+)?$ ]]; then
             echo "::error::Le tag doit être de la forme vX.Y.Z (ou vX.Y.ZbN), reçu : $GITHUB_REF_NAME"
             exit 1
           fi
-
-      - name: Write version into manifest.json
-        run: |
-          VERSION="${GITHUB_REF_NAME#v}"
-          MANIFEST=custom_components/outdoor_brief/manifest.json
-          jq --arg v "$VERSION" '.version = $v' "$MANIFEST" > manifest.tmp
-          mv manifest.tmp "$MANIFEST"
-          cat "$MANIFEST"
-
-      - name: Build zip (integration files at the zip root)
+          MANIFEST_VERSION=$(jq -r .version custom_components/outdoor_brief/manifest.json)
+          if [ "$MANIFEST_VERSION" != "$VERSION" ]; then
+            echo "::error::manifest.json annonce $MANIFEST_VERSION, le tag $VERSION (le Marketplace refuse l'installation)."
+            exit 1
+          fi
+      - name: Build outdoor_brief.zip (integration files at the zip root)
         run: |
           cd custom_components/outdoor_brief
           zip -r "$GITHUB_WORKSPACE/outdoor_brief.zip" . -x '*__pycache__*'
           unzip -l "$GITHUB_WORKSPACE/outdoor_brief.zip"
-
       - name: Upload asset
         env:
           GH_TOKEN: ${{ github.token }}

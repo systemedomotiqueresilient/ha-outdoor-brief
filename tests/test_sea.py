@@ -7,20 +7,19 @@ import json
 import logging
 from zoneinfo import ZoneInfo
 
-from pytest_homeassistant_custom_component.common import MockConfigEntry
-
 from homeassistant import config_entries
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers import entity_registry as er
+from pytest_homeassistant_custom_component.common import MockConfigEntry
 
+from custom_components.outdoor_brief.alerts import summary_message
 from custom_components.outdoor_brief.const import (
     CONF_PORT_DEVICE,
     CONF_PROFILE,
     CONF_SPRING_THRESHOLD,
     DOMAIN,
 )
-from custom_components.outdoor_brief.alerts import summary_message
 from custom_components.outdoor_brief.fishing import fishing_summary, fishing_windows
 from custom_components.outdoor_brief.marine import (
     FORECAST_URL,
@@ -205,6 +204,27 @@ async def test_marine_failure_keeps_tides(
     # Consigne Bug Beacon : un service en ligne facultatif en panne n'est pas un bogue
     ours = [r for r in caplog.records if r.name.startswith("custom_components.outdoor_brief")]
     assert ours and all(r.levelno < logging.WARNING for r in ours)
+
+
+async def test_marine_logs_once_down_once_up(
+    hass: HomeAssistant, marees, freezer, aioclient_mock, caplog
+) -> None:
+    """Barème de qualité (log-when-unavailable) : une ligne à la panne, une au retour."""
+    aioclient_mock.get(MARINE_URL, exc=TimeoutError)
+    entry = await _setup(hass, marees, freezer, marine_enabled=True, marine_location=SEA)
+    marine = entry.runtime_data.marine
+    await marine.async_refresh()
+    await marine.async_refresh()
+    down = [r for r in caplog.records if "Open-Meteo indisponible" in r.getMessage()]
+    assert len(down) == 1
+    aioclient_mock.clear_requests()
+    aioclient_mock.get(MARINE_URL, json=MARINE)
+    aioclient_mock.get(FORECAST_URL, json=FORECAST)
+    await marine.async_refresh()
+    await marine.async_refresh()
+    up = [r for r in caplog.records if "de nouveau disponible" in r.getMessage()]
+    assert len(up) == 1
+    assert marine.data.ok
 
 
 async def test_marine_options_step(hass: HomeAssistant, marees, freezer, aioclient_mock) -> None:
